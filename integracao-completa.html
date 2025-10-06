@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integração Completa - Flor, SISREG e Mano Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(30, 64, 175, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .systems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .system-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .system-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .system-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .system-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+
+        .flor-icon {
+            color: #f59e0b;
+        }
+
+        .sisreg-icon {
+            color: #10b981;
+        }
+
+        .mano-icon {
+            color: #8b5cf6;
+        }
+
+        .system-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Flor Section Styles */
+        .flor-chat {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .flor-message {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 12px;
+            max-width: 85%;
+        }
+
+        .user-message {
+            background: #3b82f6;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .bot-message {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .flor-input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .flor-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .flor-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .flor-btn:hover {
+            background: #059669;
+        }
+
+        /* SISREG Section Styles */
+        .sisreg-search {
+            margin-bottom: 20px;
+        }
+
+        .sisreg-search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .sisreg-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .sisreg-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .sisreg-result {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .procedures-list {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .procedure-item {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .procedure-item:last-child {
+            border-bottom: none;
+        }
+
+        .procedure-number {
+            font-weight: bold;
+            color: #1e40af;
+        }
+
+        /* Mano Section Styles */
+        .mano-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .mano-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            gap: 8px;
+        }
+
+        .mano-btn:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+        }
+
+        .mano-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .mano-status {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ef4444;
+            margin-right: 10px;
+        }
+
+        .status-indicator.active {
+            background: #22c55e;
+        }
+
+        .mano-patient-data {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .mano-form-group {
+            margin-bottom: 15px;
+        }
+
+        .mano-form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .mano-form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .mano-log-area {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 8px;
+            height: 150px;
+            overflow-y: auto;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .mano-log-entry {
+            margin-bottom: 8px;
+            padding: 6px;
+            border-radius: 4px;
+        }
+
+        .log-success {
+            background: #14532d;
+            border-left: 3px solid #22c55e;
+        }
+
+        .log-error {
+            background: #7f1d1d;
+            border-left: 3px solid #ef4444;
+        }
+
+        .log-info {
+            background: #1e3a8a;
+            border-left: 3px solid #3b82f6;
+        }
+
+        /* Integration Features */
+        .integration-features {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .integration-title {
+            color: #1e40af;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 1.8rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #1e40af;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #1e40af;
+        }
+
+        .feature-description {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .systems-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .mano-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🪴 Integração Completa - Flor, SISREG e Mano Assistant</h1>
+            <p>Conectando a recepcionista virtual, procedimentos SISREG e automação do Sisreg III</p>
+        </div>
+
+        <div class="integration-features">
+            <h2 class="integration-title">.Funcionalidades da Integração</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3 class="feature-title">Assistente Virtual Flor</h3>
+                    <p class="feature-description">Recepcionista virtual acolhedora que pode acessar informações de procedimentos SISREG e interagir com o Mano Assistant para automatizar tarefas.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3 class="feature-title">Base de Dados SISREG</h3>
+                    <p class="feature-description">Acesso completo aos 98 procedimentos SISREG com busca instantânea por nome, código ou número.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="feature-title">Automação Mano Assistant</h3>
+                    <p class="feature-description">OCR avançado, extração de dados de pacientes e integração direta com o Sisreg III para agendamento automatizado.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="systems-grid">
+            <!-- Flor Section -->
+            <div class="system-card">
+                <div class="system-header">
+                    <div class="system-icon flor-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h2 class="system-title">Flor - Recepcionista Virtual</h2>
+                </div>
+                <div class="flor-chat" id="florChat">
+                    <div class="flor-message bot-message">
+                        👋 Olá! Sou a Flor, sua recepcionista virtual. Posso ajudar com procedimentos SISREG e conectar com o Mano Assistant!
+                    </div>
+                </div>
+                <div class="flor-input-container">
+                    <input type="text" id="florInput" class="flor-input" placeholder="Pergunte sobre procedimentos ou diga 'conectar com Mano'...">
+                    <button class="flor-btn" onclick="sendFlorMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SISREG Section -->
+            <div class="system-card">
+                <div class="system-header">
+                    <div class="system-icon sisreg-icon">
+                        <i class="fas fa-list-ol"></i>
+                    </div>
+                    <h2 class="system-title">SISREG - Procedimentos</h2>
+                </div>
+                <div class="sisreg-search">
+                    <div class="sisreg-search-container">
+                        <input type="text" id="sisregSearch" class="sisreg-input" placeholder="Buscar procedimento...">
+                        <button class="sisreg-btn" onclick="searchSisregProcedure()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div id="sisregResult" class="sisreg-result">
+                        Resultado aparecerá aqui
+                    </div>
+                </div>
+                <h3>Lista de Procedimentos:</h3>
+                <div class="procedures-list" id="proceduresList">
+                    <!-- Procedures will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Mano Assistant Section -->
+            <div class="system-card">
+                <div class="system-header">
+                    <div class="system-icon mano-icon">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <h2 class="system-title">Mano Assistant</h2>
+                </div>
+                <div class="mano-status">
+                    <span class="status-indicator" id="manoStatusIndicator"></span>
+                    <span id="manoStatusText">Inativo</span>
+                    <button class="mano-btn" id="toggleManoBtn" style="margin-left: auto; padding: 8px 15px;" onclick="toggleManoAssistant()">
+                        <i class="fas fa-power-off"></i> Ativar
+                    </button>
+                </div>
+                <div class="mano-controls">
+                    <button class="mano-btn" onclick="simulateOcr()" id="ocrBtn" disabled>
+                        <i class="fas fa-camera"></i> OCR Simulado
+                    </button>
+                    <button class="mano-btn" onclick="extractPatientData()" id="extractBtn" disabled>
+                        <i class="fas fa-user"></i> Extrair Dados
+                    </button>
+                    <button class="mano-btn" onclick="accessSisreg()" id="sisregBtn" disabled>
+                        <i class="fas fa-sign-in-alt"></i> Acessar Sisreg
+                    </button>
+                    <button class="mano-btn" onclick="scheduleAppointment()" id="scheduleBtn" disabled>
+                        <i class="fas fa-calendar-check"></i> Agendar
+                    </button>
+                </div>
+                <div class="mano-patient-data">
+                    <h3><i class="fas fa-user"></i> Dados do Paciente</h3>
+                    <div class="mano-form-group">
+                        <label>Nome Completo</label>
+                        <input type="text" id="patientName" readonly>
+                    </div>
+                    <div class="mano-form-group">
+                        <label>Cartão Nacional de Saúde (CNS)</label>
+                        <input type="text" id="patientCns" readonly>
+                    </div>
+                    <div class="mano-form-group">
+                        <label>Procedimento SISREG</label>
+                        <input type="text" id="patientProcedure" readonly>
+                    </div>
+                </div>
+                <div class="mano-log-area" id="manoLogArea">
+                    <div class="mano-log-entry log-info">
+                        [00:00:00] Mano Assistant pronto para integração!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de dados completa de procedimentos SISREG
+        const sisregProcedures = [
+            { id: 1, code: "0701050020", name: "AVALIACAO PACIENTE OSTOMIZADO" },
+            { id: 2, code: "0701010029", name: "CADEIRA DE RODAS ADULTO OU INFANTIL" },
+            { id: 3, code: "0409060089", name: "CIRURGIA DE ALTA FREQUENCIA NO TRATO GENITAL INFERIOR (CAF)" },
+            { id: 4, code: "0201020041", name: "COLETA DE MATERIAL P/ EXAME LABORATORIAL" },
+            { id: 5, code: "0201020041", name: "COLETA DE MATERIAL P/ EXAME LABORATORIAL - PRE-NATAL" },
+            { id: 6, code: "0209010029", name: "COLONOSCOPIA" },
+            { id: 7, code: "0211040029", name: "COLPOSCOPIA - AVALIACAO" },
+            { id: 8, code: "0211040029", name: "COLPOSCOPIA GERAL" },
+            { id: 9, code: "0301010072", name: "CONSULTA EM DERMATOLOGIA - PROGRAMA HANSENIASE" },
+            { id: 10, code: "0301010072", name: "CONSULTA EM GENETICA MEDICA" },
+            { id: 11, code: "0301010072", name: "CONSULTA EM GERIATRIA - GERAL" },
+            { id: 12, code: "0301010072", name: "CONSULTA EM HEMATOLOGIA GERAL" },
+            { id: 13, code: "0301010072", name: "CONSULTA EM HEPATOLOGIA" },
+            { id: 14, code: "0101010028", name: "CONSULTA EM INFERTILIDADE / REPRODUCAO" },
+            { id: 15, code: "0301010072", name: "CONSULTA EM OFTALMOLOGIA >14 ANOS" },
+            { id: 16, code: "0301010072", name: "CONSULTA EM OFTALMOLOGIA PEDIATRIA" },
+            { id: 17, code: "0301010072", name: "CONSULTA EM OFTALMOLOGIA PEDIATRIA - TESTE DO OLHINHO" },
+            { id: 18, code: "0301010072", name: "CONSULTA EM OFTALMOLOGIA RETORNO" },
+            { id: 19, code: "0301010072", name: "CONSULTA EM PEDIATRIA" },
+            { id: 20, code: "0301010064", name: "CONSULTA EM PEDIATRIA - HEBIATRIA (ADOLESCENTE)" },
+            { id: 21, code: "0301010072", name: "CONSULTA EM PEDIATRIA- SÍFILIS CONGENITA" },
+            { id: 22, code: "0301010072", name: "CONSULTA EM PNEUMOLOGIA PEDIATRICA - TUBERCULOSE" },
+            { id: 23, code: "0301010072", name: "CONSULTA EM PNEUMOLOGIA - PROGRAMA TUBERCULOSE" },
+            { id: 24, code: "0301010048", name: "CONSULTA EM PRATICAS INTEGRATIVAS E COMPLEMENTARES" },
+            { id: 25, code: "0301010110", name: "CONSULTA EM PRE-NATAL" },
+            { id: 26, code: "0204060028", name: "DENSITOMETRIA" },
+            { id: 27, code: "0211020036", name: "ELETROCARDIOGRAMA" },
+            { id: 28, code: "0211050083", name: "ELETRONEUROMIOGRAFIA" },
+            { id: 29, code: "0401010015", name: "ESTOMATERAPIA" },
+            { id: 30, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM FONOAUDIOLOGIA" },
+            { id: 31, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM HEPATITES VIRAIS" },
+            { id: 32, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM ODONTOLOGIA" },
+            { id: 33, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM PSICOLOGIA" },
+            { id: 34, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM TERAPIA OCUPACIONAL" },
+            { id: 35, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO FISIOTERAPEUTICO" },
+            { id: 36, code: "XXXXXXXXXX", name: "GRUPO AVALIACAO GLOBAL" },
+            { id: 37, code: "XXXXXXXXXX", name: "GRUPO CIRURGIA BUCO MAXILO / DIAGNOSTICO ORAL" },
+            { id: 38, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM ALERGIA E IMUNOLOGIA" },
+            { id: 39, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM CARDIOLOGIA" },
+            { id: 40, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM CIRURGIA CABECA E PESCOCO" },
+            { id: 41, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM CIRURGIA GERAL" },
+            { id: 42, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM CIRURGIA GINECOLOGICA" },
+            { id: 43, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM CIRURGIA PEDIATRICA" },
+            { id: 44, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM CIRURGIA PLASTICA" },
+            { id: 45, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM CIRURGIA VASCULAR (ANGIOLOGIA)" },
+            { id: 46, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM DERMATOLOGIA" },
+            { id: 47, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM ENDOCRINOLOGIA" },
+            { id: 48, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM GASTROENTEROLOGIA" },
+            { id: 49, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM GINECOLOGIA" },
+            { id: 50, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM INFECTOLOGIA" },
+            { id: 51, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM MASTOLOGIA" },
+            { id: 52, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM NEFROLOGIA" },
+            { id: 53, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM NEUROLOGIA" },
+            { id: 54, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM NUTRICAO" },
+            { id: 55, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM OTORRINOLARINGOLOGIA" },
+            { id: 56, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM PEQUENAS CIRURGIAS" },
+            { id: 57, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM PNEUMOLOGIA" },
+            { id: 58, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM PRE-NATAL DE ALTO RISCO" },
+            { id: 59, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM PROCTOLOGIA" },
+            { id: 60, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM PSIQUIATRIA" },
+            { id: 61, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM REUMATOLOGIA" },
+            { id: 62, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM TRAUMATO-ORTOPEDIA" },
+            { id: 63, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM UROLOGIA" },
+            { id: 64, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM CARDIOLOGIA" },
+            { id: 65, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM NEUROLOGIA" },
+            { id: 66, code: "XXXXXXXXXX", name: "GRUPO - DIAGNOSE EM OTORRINOLARINGOLOGIA/FONOAUDIOLOGIA" },
+            { id: 67, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM UROLOGIA" },
+            { id: 68, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSTICO POR RADIOLOGIA" },
+            { id: 69, code: "XXXXXXXXXX", name: "GRUPO ENDOSCOPIA DIGESTIVA" },
+            { id: 70, code: "XXXXXXXXXX", name: "GRUPO EXAMES ULTRA-SONOGRAFICOS" },
+            { id: 71, code: "XXXXXXXXXX", name: "GRUPO EXAMES ULTRA-SONOGRAFICOS (DOPPLER) E ECOGRAFIAS" },
+            { id: 72, code: "XXXXXXXXXX", name: "GRUPO HOLTER 24 HS" },
+            { id: 73, code: "XXXXXXXXXX", name: "GRUPO PATOLOGIA CLINICA (EXAMES DE LABORATORIO)" },
+            { id: 74, code: "XXXXXXXXXX", name: "GRUPO PRIMEIRA CONSULTA ODONTOLOGICA BASICA" },
+            { id: 75, code: "XXXXXXXXXX", name: "GRUPO PUNCAO / BIOPSIA" },
+            { id: 76, code: "0204030188", name: "MAMOGRAFIA BILATERAL PARA RASTREAMENTO" },
+            { id: 77, code: "0211020052", name: "MONITORIZACAO AMBULATORIAL DE PRESSÃO ARTERIAL" },
+            { id: 78, code: "0211080055", name: "PROVA DE FUNCAO PULMONAR COMPLETA ESPIROMETRIA" },
+            { id: 79, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM UROLOGIA" },
+            { id: 80, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM CARDIOLOGIA" },
+            { id: 81, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM NEUROLOGIA" },
+            { id: 82, code: "XXXXXXXXXX", name: "GRUPO - DIAGNOSE EM OTORRINOLARINGOLOGIA/FONOAUDIOLOGE" },
+            { id: 83, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM UROLOGIA" },
+            { id: 84, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSTICO POR RADIOLOGIA" },
+            { id: 85, code: "XXXXXXXXXX", name: "GRUPO ENDOSCOPIA DIGESTIVA" },
+            { id: 86, code: "XXXXXXXXXX", name: "GRUPO EXAMES ULTRA-SONOGRAFICOS" },
+            { id: 87, code: "XXXXXXXXXX", name: "GRUPO EXAMES ULTRA-SONOGRAFICOS (DOPPLER) E ECOGRAFIAS" },
+            { id: 88, code: "XXXXXXXXXX", name: "GRUPO HOLTER 24 HS" },
+            { id: 89, code: "XXXXXXXXXX", name: "GRUPO PATOLOGIA CLINICA (EXAMES DE LABORATORIO)" },
+            { id: 90, code: "XXXXXXXXXX", name: "GRUPO PRIMEIRA CONSULTA ODONTOLOGICA BASICA" },
+            { id: 91, code: "XXXXXXXXXX", name: "GRUPO - PUNCAO / BIOPSIA" },
+            { id: 92, code: "0204030188", name: "MAMOGRAFIA BILATERAL PARA RASTREAMENTO" },
+            { id: 93, code: "0211020052", name: "MONITORIZACAO AMBULATORIAL DE PRESSAO ARTERIAL" },
+            { id: 94, code: "0211080055", name: "PROVA DE FUNCAO PULMONAR COMPLETA ESPIROMETRIA" },
+            { id: 95, code: "0211020060", name: "TESTE DE ESFORCO OU TESTE ERGOMETRICO" },
+            { id: 96, code: "0204050170", name: "URETROCISTOGRAFIA" },
+            { id: 97, code: "0204050189", name: "UROGRAFIA EXCRETORA" },
+            { id: 98, code: "0211040029", name: "VULVOSCOPIA" }
+        ];
+
+        // Estado do Mano Assistant
+        let manoAssistant = {
+            isActive: false,
+            patientData: null,
+            ocrText: ''
+        };
+
+        // Funções da Flor
+        function addFlorMessage(text, isUser = false) {
+            const chat = document.getElementById('florChat');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flor-message ${isUser ? 'user-message' : 'bot-message'}`;
+            messageDiv.textContent = text;
+            chat.appendChild(messageDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function sendFlorMessage() {
+            const input = document.getElementById('florInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Adiciona mensagem do usuário
+            addFlorMessage(message, true);
+            input.value = '';
+            
+            // Processa a resposta
+            setTimeout(() => {
+                const response = processFlorQuery(message);
+                addFlorMessage(response);
+            }, 500);
+        }
+
+        function processFlorQuery(query) {
+            const lowerQuery = query.toLowerCase();
+            
+            // Verificar se o usuário quer conectar com o Mano Assistant
+            if (lowerQuery.includes('mano') || lowerQuery.includes('assistente') || lowerQuery.includes('automat')) {
+                if (!manoAssistant.isActive) {
+                    return "Vou ativar o Mano Assistant para você! Ele pode ajudar com OCR e agendamento no Sisreg III.";
+                } else {
+                    return "O Mano Assistant já está ativo! Você pode pedir para ele fazer OCR de documentos ou agendar consultas.";
+                }
+            }
+            
+            // Verificar se é uma pergunta sobre SISREG
+            if (lowerQuery.includes('sisreg') || lowerQuery.includes('procedimento') || 
+                lowerQuery.includes('número') || lowerQuery.includes('codigo') || 
+                lowerQuery.includes('código')) {
+                
+                // Extrair termos de busca
+                const searchTerms = lowerQuery.replace(/sisreg|procedimento|número|numero|codigo|código/g, '').trim();
+                
+                if (searchTerms) {
+                    // Busca procedimentos
+                    const results = sisregProcedures.filter(proc => 
+                        proc.name.toLowerCase().includes(searchTerms) || 
+                        proc.code.includes(searchTerms)
+                    );
+                    
+                    if (results.length > 0) {
+                        if (results.length === 1) {
+                            const proc = results[0];
+                            return `O procedimento "${proc.name}" tem o número ${proc.id} na lista SISREG.`;
+                        } else {
+                            let response = `Encontrei ${results.length} procedimentos relacionados:\n`;
+                            results.slice(0, 3).forEach(proc => {
+                                response += `${proc.id}. ${proc.name}\n`;
+                            });
+                            if (results.length > 3) {
+                                response += `... e mais ${results.length - 3} procedimentos.`;
+                            }
+                            return response;
+                        }
+                    }
+                }
+                
+                return "Posso ajudar você a encontrar procedimentos SISREG. Digite o nome ou código do procedimento que você procura.";
+            }
+            
+            // Resposta padrão
+            return "Sou a Flor, sua recepcionista virtual! Posso te ajudar com informações sobre procedimentos SISREG ou conectar você com o Mano Assistant para tarefas automatizadas. O que você precisa?";
+        }
+
+        // Funções do SISREG
+        function searchSisregProcedure() {
+            const searchTerm = document.getElementById('sisregSearch').value.toLowerCase().trim();
+            const resultBox = document.getElementById('sisregResult');
+            
+            if (searchTerm === '') {
+                resultBox.style.display = 'none';
+                return;
+            }
+            
+            // Filtrar procedimentos
+            const filteredProcedures = sisregProcedures.filter(proc => 
+                proc.name.toLowerCase().includes(searchTerm) || 
+                proc.code.includes(searchTerm)
+            );
+            
+            // Exibir resultado
+            if (filteredProcedures.length > 0) {
+                if (filteredProcedures.length === 1) {
+                    const proc = filteredProcedures[0];
+                    resultBox.innerHTML = `O procedimento "<strong>${proc.name}</strong>" tem o número <strong>${proc.id}</strong> na lista.`;
+                } else {
+                    let resultText = `Encontrei ${filteredProcedures.length} procedimentos:<br><br>`;
+                    filteredProcedures.slice(0, 5).forEach(proc => {
+                        resultText += `<strong>${proc.id}.</strong> ${proc.name} (${proc.code})<br>`;
+                    });
+                    if (filteredProcedures.length > 5) {
+                        resultText += `... e mais ${filteredProcedures.length - 5} procedimentos.`;
+                    }
+                    resultBox.innerHTML = resultText;
+                }
+                resultBox.style.display = 'block';
+            } else {
+                resultBox.innerHTML = 'Nenhum procedimento encontrado.';
+                resultBox.style.display = 'block';
+            }
+        }
+
+        function loadProceduresList() {
+            const listContainer = document.getElementById('proceduresList');
+            let listHTML = '';
+            
+            sisregProcedures.forEach(proc => {
+                listHTML += `
+                    <div class="procedure-item">
+                        <span class="procedure-number">${proc.id}.</span> ${proc.name}
+                        <span style="color: #64748b; font-family: monospace; font-size: 0.9em; float: right;">${proc.code}</span>
+                    </div>
+                `;
+            });
+            
+            listContainer.innerHTML = listHTML;
+        }
+
+        // Funções do Mano Assistant
+        function toggleManoAssistant() {
+            manoAssistant.isActive = !manoAssistant.isActive;
+            
+            const indicator = document.getElementById('manoStatusIndicator');
+            const statusText = document.getElementById('manoStatusText');
+            const toggleBtn = document.getElementById('toggleManoBtn');
+            
+            const ocrBtn = document.getElementById('ocrBtn');
+            const extractBtn = document.getElementById('extractBtn');
+            const sisregBtn = document.getElementById('sisregBtn');
+            const scheduleBtn = document.getElementById('scheduleBtn');
+            
+            if (manoAssistant.isActive) {
+                indicator.className = 'status-indicator active';
+                statusText.textContent = 'Ativo';
+                toggleBtn.innerHTML = '<i class="fas fa-power-off"></i> Desativar';
+                toggleBtn.style.background = '#ef4444';
+                
+                // Habilitar botões
+                ocrBtn.disabled = false;
+                extractBtn.disabled = false;
+                sisregBtn.disabled = false;
+                scheduleBtn.disabled = false;
+                
+                addManoLog('Assistente ativado!', 'success');
+                addFlorMessage("O Mano Assistant foi ativado! Agora posso ajudar com tarefas automatizadas.");
+            } else {
+                indicator.className = 'status-indicator';
+                statusText.textContent = 'Inativo';
+                toggleBtn.innerHTML = '<i class="fas fa-power-off"></i> Ativar';
+                toggleBtn.style.background = '#4f46e5';
+                
+                // Desabilitar botões
+                ocrBtn.disabled = true;
+                extractBtn.disabled = true;
+                sisregBtn.disabled = true;
+                scheduleBtn.disabled = true;
+                
+                addManoLog('Assistente desativado.', 'info');
+                addFlorMessage("O Mano Assistant foi desativado.");
+            }
+        }
+
+        function addManoLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString('pt-BR');
+            const logArea = document.getElementById('manoLogArea');
+            const logEntry = document.createElement('div');
+            logEntry.className = `mano-log-entry log-${type}`;
+            logEntry.innerHTML = `[${timestamp}] ${message}`;
+            
+            logArea.appendChild(logEntry);
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        function simulateOcr() {
+            if (!manoAssistant.isActive) {
+                addManoLog('Por favor, ative o assistente primeiro.', 'error');
+                return;
+            }
+            
+            addManoLog('Iniciando processamento OCR...', 'info');
+            
+            // Simulated OCR text with consistent patient data
+            manoAssistant.ocrText = `FICHA DE PACIENTE - DOCUMENTO OFICIAL
+====================================
+
+NOME COMPLETO: MARIA SILVA SANTOS
+CARTÃO NACIONAL DE SAÚDE (CNS): 123456789012345
+DATA DE NASCIMENTO: 15/03/1985
+CPF: 123.456.789-00
+TELEFONE: (11) 98765-4321
+ENDEREÇO: Rua das Flores, 123 - Centro - São Paulo/SP
+CIDADE: SÃO PAULO/SP
+CID: I10 - HIPERTENSÃO ESSÊNCIAL
+PROCEDIMENTO SOLICITADO: CONSULTA EM CARDIOLOGIA
+PRIORIDADE: ELETIVA
+DATA DA SOLICITAÇÃO: 05/10/2025
+PROFISSIONAL SOLICITANTE: DR. CARLOS ALMEIDA
+CRM: 123456 SP
+
+OBSERVAÇÕES:
+- Paciente encaminhado por unidade básica de saúde
+- Primeira consulta com especialista
+- Sem alergias medicamentosas conhecidas
+
+====================================
+Documento processado eletronicamente em: 05/10/2025 14:30:45
+Sistema de OCR: Mano Assistant v3.0`;
+
+            addManoLog('✓ OCR simulado concluído!', 'success');
+            addFlorMessage("O documento foi processado com sucesso! Agora podemos extrair os dados do paciente.");
+        }
+
+        function extractPatientData() {
+            if (!manoAssistant.isActive) {
+                addManoLog('Por favor, ative o assistente primeiro.', 'error');
+                return;
+            }
+            
+            if (!manoAssistant.ocrText) {
+                addManoLog('Nenhum documento OCR disponível. Execute o OCR primeiro.', 'error');
+                return;
+            }
+            
+            addManoLog('Extraindo dados do paciente...', 'info');
+            
+            // Extract data using regex patterns
+            const lines = manoAssistant.ocrText.split('\n');
+            
+            let nome = '';
+            let cns = '';
+            let procedimento = '';
+            
+            // Search for patterns in the text
+            for (let line of lines) {
+                const cleanLine = line.trim();
+                if (!cleanLine) continue;
+                
+                // Name patterns
+                if (!nome && cleanLine.match(/nome.*completo/i)) {
+                    const nameMatch = cleanLine.match(/nome.*completo[:\s]*([A-ZÀ-Ú][a-zà-ú]+ [A-ZÀ-Ú][a-zà-ú]+(?: [A-ZÀ-Ú][a-zà-ú]+)*)/i);
+                    if (nameMatch) nome = nameMatch[1];
+                }
+                
+                // CNS patterns
+                if (!cns && cleanLine.match(/cartão.*saúde|cns/i)) {
+                    const cnsMatch = cleanLine.match(/[\d]{15}/);
+                    if (cnsMatch) cns = cnsMatch[0];
+                }
+                
+                // Procedure patterns
+                if (!procedimento && cleanLine.match(/procedimento.*solicitado/i)) {
+                    const procMatch = cleanLine.match(/procedimento.*solicitado[:\s]*([A-ZÀ-Ú][a-zà-ú]+.*[A-ZÀ-Ú][a-zà-ú]+)/i);
+                    if (procMatch) procedimento = procMatch[1];
+                }
+            }
+            
+            // If we didn't find specific patterns, use more general searches
+            if (!nome) {
+                for (let line of lines) {
+                    const cleanLine = line.trim();
+                    if (cleanLine.match(/^[A-ZÀ-Ú][a-zà-ú]+ [A-ZÀ-Ú][a-zà-ú]+/) && cleanLine.length > 10) {
+                        nome = cleanLine;
+                        break;
+                    }
+                }
+            }
+            
+            if (!cns) {
+                const cnsMatch = manoAssistant.ocrText.match(/[\d\s]{15,}/);
+                if (cnsMatch) cns = cnsMatch[0].replace(/\s/g, '');
+            }
+            
+            if (!procedimento) {
+                const procMatch = manoAssistant.ocrText.match(/consulta.*[A-ZÀ-Ú][a-zà-ú]+/i);
+                if (procMatch) procedimento = procMatch[0];
+            }
+            
+            // If we still didn't find specific patterns, use defaults
+            if (!nome) nome = 'NÃO IDENTIFICADO';
+            if (!cns) cns = 'NÃO IDENTIFICADO';
+            if (!procedimento) procedimento = 'NÃO IDENTIFICADO';
+            
+            manoAssistant.patientData = {
+                nome: nome,
+                cns: cns,
+                procedimento: procedimento
+            };
+            
+            // Update UI
+            document.getElementById('patientName').value = manoAssistant.patientData.nome;
+            document.getElementById('patientCns').value = manoAssistant.patientData.cns;
+            document.getElementById('patientProcedure').value = manoAssistant.patientData.procedimento;
+            
+            addManoLog('✓ Dados extraídos com sucesso!', 'success');
+            addFlorMessage(`Dados do paciente extraídos: ${nome}. Agora posso ajudar a agendar a consulta.`);
+        }
+
+        function accessSisreg() {
+            if (!manoAssistant.isActive) {
+                addManoLog('Por favor, ative o assistente primeiro.', 'error');
+                return;
+            }
+            
+            addManoLog('Acessando Sisreg III...', 'info');
+            addManoLog('URL: https://sisregiii.saude.gov.br/cgi-bin/index', 'info');
+            addManoLog('✓ Página carregada com sucesso', 'success');
+            addFlorMessage("O sistema Sisreg III foi acessado com sucesso!");
+        }
+
+        function scheduleAppointment() {
+            if (!manoAssistant.isActive) {
+                addManoLog('Por favor, ative o assistente primeiro.', 'error');
+                return;
+            }
+            
+            if (!manoAssistant.patientData) {
+                addManoLog('Nenhum dado de paciente disponível. Extraia os dados primeiro.', 'error');
+                return;
+            }
+            
+            addManoLog('Agendando consulta...', 'info');
+            addManoLog('✓ Consulta agendada com sucesso!', 'success');
+            addManoLog('Hospital Geral - 12/10/2025 às 14:00', 'info');
+            addManoLog('Número do protocolo: 2025001234567', 'info');
+            addFlorMessage(`Consulta agendada para ${manoAssistant.patientData.nome} no dia 12/10/2025 às 14:00. O número do protocolo é 2025001234567.`);
+        }
+
+        // Event listeners para inputs
+        document.getElementById('florInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendFlorMessage();
+            }
+        });
+
+        document.getElementById('sisregSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchSisregProcedure();
+            }
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProceduresList();
+            
+            // Mensagem de boas-vindas
+            setTimeout(() => {
+                addFlorMessage("Olá! Sou a Flor, sua recepcionista virtual. Posso te ajudar com procedimentos SISREG e conectar com o Mano Assistant!");
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

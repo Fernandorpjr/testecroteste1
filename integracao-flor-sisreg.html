@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integração Flor - SISREG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 1.1em;
+        }
+
+        .integration-section {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .flor-section, .sisreg-section {
+            flex: 1;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            color: #1e40af;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .flor-chat {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 12px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background: #3b82f6;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .bot-message {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: #059669;
+        }
+
+        .sisreg-search {
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .search-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .result-box {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .procedures-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .procedure-item {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .procedure-item:last-child {
+            border-bottom: none;
+        }
+
+        .procedure-number {
+            font-weight: bold;
+            color: #1e40af;
+        }
+
+        .integration-info {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 20px;
+        }
+
+        .integration-info h3 {
+            color: #d97706;
+            margin-bottom: 10px;
+        }
+
+        .integration-info ul {
+            padding-left: 20px;
+        }
+
+        .integration-info li {
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        @media (max-width: 768px) {
+            .integration-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🪴 Integração Flor - SISREG</h1>
+            <p>Conectando a recepcionista virtual com o sistema de procedimentos SISREG</p>
+        </div>
+
+        <div class="integration-section">
+            <div class="flor-section">
+                <h2 class="section-title">👩‍💼 Flor - Recepcionista Virtual</h2>
+                <div class="flor-chat" id="florChat">
+                    <div class="message bot-message">
+                        👋 Olá! Sou a Flor, sua recepcionista virtual. Posso ajudar você a encontrar procedimentos SISREG rapidamente!
+                    </div>
+                </div>
+                <div class="input-container">
+                    <input type="text" id="florInput" class="input-field" placeholder="Pergunte sobre procedimentos SISREG...">
+                    <button class="btn" onclick="sendMessage()">Enviar</button>
+                </div>
+            </div>
+
+            <div class="sisreg-section">
+                <h2 class="section-title">🔍 SISREG - Procedimentos</h2>
+                <div class="sisreg-search">
+                    <div class="search-container">
+                        <input type="text" id="sisregSearch" class="search-input" placeholder="Buscar procedimento...">
+                        <button class="search-btn" onclick="searchProcedure()">Buscar</button>
+                    </div>
+                    <div id="sisregResult" class="result-box">
+                        Resultado aparecerá aqui
+                    </div>
+                </div>
+                <h3>Lista de Procedimentos:</h3>
+                <div class="procedures-list" id="proceduresList">
+                    <!-- Procedures will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="integration-info">
+            <h3>Como funciona a integração:</h3>
+            <ul>
+                <li>Flor pode acessar a base de dados completa de 98 procedimentos SISREG</li>
+                <li>Busca instantânea por nome ou código do procedimento</li>
+                <li>Resposta imediata com o número do procedimento na lista</li>
+                <li>Interface otimizada para uso rápido na recepção</li>
+                <li>Design responsivo que funciona em qualquer dispositivo</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Base de dados completa de procedimentos SISREG (copiada do demostra-sisreg-procedures.html)
+        const procedures = [
+            { id: 1, code: "0701050020", name: "AVALIACAO PACIENTE OSTOMIZADO" },
+            { id: 2, code: "0701010029", name: "CADEIRA DE RODAS ADULTO OU INFANTIL" },
+            { id: 3, code: "0409060089", name: "CIRURGIA DE ALTA FREQUENCIA NO TRATO GENITAL INFERIOR (CAF)" },
+            { id: 4, code: "0201020041", name: "COLETA DE MATERIAL P/ EXAME LABORATORIAL" },
+            { id: 5, code: "0201020041", name: "COLETA DE MATERIAL P/ EXAME LABORATORIAL - PRE-NATAL" },
+            { id: 6, code: "0209010029", name: "COLONOSCOPIA" },
+            { id: 7, code: "0211040029", name: "COLPOSCOPIA - AVALIACAO" },
+            { id: 8, code: "0211040029", name: "COLPOSCOPIA GERAL" },
+            { id: 9, code: "0301010072", name: "CONSULTA EM DERMATOLOGIA - PROGRAMA HANSENIASE" },
+            { id: 10, code: "0301010072", name: "CONSULTA EM GENETICA MEDICA" },
+            { id: 11, code: "0301010072", name: "CONSULTA EM GERIATRIA - GERAL" },
+            { id: 12, code: "0301010072", name: "CONSULTA EM HEMATOLOGIA GERAL" },
+            { id: 13, code: "0301010072", name: "CONSULTA EM HEPATOLOGIA" },
+            { id: 14, code: "0101010028", name: "CONSULTA EM INFERTILIDADE / REPRODUCAO" },
+            { id: 15, code: "0301010072", name: "CONSULTA EM OFTALMOLOGIA >14 ANOS" },
+            { id: 16, code: "0301010072", name: "CONSULTA EM OFTALMOLOGIA PEDIATRIA" },
+            { id: 17, code: "0301010072", name: "CONSULTA EM OFTALMOLOGIA PEDIATRIA - TESTE DO OLHINHO" },
+            { id: 18, code: "0301010072", name: "CONSULTA EM OFTALMOLOGIA RETORNO" },
+            { id: 19, code: "0301010072", name: "CONSULTA EM PEDIATRIA" },
+            { id: 20, code: "0301010064", name: "CONSULTA EM PEDIATRIA - HEBIATRIA (ADOLESCENTE)" },
+            { id: 21, code: "0301010072", name: "CONSULTA EM PEDIATRIA- SÍFILIS CONGENITA" },
+            { id: 22, code: "0301010072", name: "CONSULTA EM PNEUMOLOGIA PEDIATRICA - TUBERCULOSE" },
+            { id: 23, code: "0301010072", name: "CONSULTA EM PNEUMOLOGIA - PROGRAMA TUBERCULOSE" },
+            { id: 24, code: "0301010048", name: "CONSULTA EM PRATICAS INTEGRATIVAS E COMPLEMENTARES" },
+            { id: 25, code: "0301010110", name: "CONSULTA EM PRE-NATAL" },
+            { id: 26, code: "0204060028", name: "DENSITOMETRIA" },
+            { id: 27, code: "0211020036", name: "ELETROCARDIOGRAMA" },
+            { id: 28, code: "0211050083", name: "ELETRONEUROMIOGRAFIA" },
+            { id: 29, code: "0401010015", name: "ESTOMATERAPIA" },
+            { id: 30, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM FONOAUDIOLOGIA" },
+            { id: 31, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM HEPATITES VIRAIS" },
+            { id: 32, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM ODONTOLOGIA" },
+            { id: 33, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM PSICOLOGIA" },
+            { id: 34, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO EM TERAPIA OCUPACIONAL" },
+            { id: 35, code: "XXXXXXXXXX", name: "GRUPO ATENDIMENTO FISIOTERAPEUTICO" },
+            { id: 36, code: "XXXXXXXXXX", name: "GRUPO AVALIACAO GLOBAL" },
+            { id: 37, code: "XXXXXXXXXX", name: "GRUPO CIRURGIA BUCO MAXILO / DIAGNOSTICO ORAL" },
+            { id: 38, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM ALERGIA E IMUNOLOGIA" },
+            { id: 39, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM CARDIOLOGIA" },
+            { id: 40, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM CIRURGIA CABECA E PESCOCO" },
+            { id: 41, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM CIRURGIA GERAL" },
+            { id: 42, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM CIRURGIA GINECOLOGICA" },
+            { id: 43, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM CIRURGIA PEDIATRICA" },
+            { id: 44, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM CIRURGIA PLASTICA" },
+            { id: 45, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM CIRURGIA VASCULAR (ANGIOLOGIA)" },
+            { id: 46, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM DERMATOLOGIA" },
+            { id: 47, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM ENDOCRINOLOGIA" },
+            { id: 48, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM GASTROENTEROLOGIA" },
+            { id: 49, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM GINECOLOGIA" },
+            { id: 50, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM INFECTOLOGIA" },
+            { id: 51, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM MASTOLOGIA" },
+            { id: 52, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM NEFROLOGIA" },
+            { id: 53, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM NEUROLOGIA" },
+            { id: 54, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM NUTRICAO" },
+            { id: 55, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM OTORRINOLARINGOLOGIA" },
+            { id: 56, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM PEQUENAS CIRURGIAS" },
+            { id: 57, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM PNEUMOLOGIA" },
+            { id: 58, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM PRE-NATAL DE ALTO RISCO" },
+            { id: 59, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM PROCTOLOGIA" },
+            { id: 60, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM PSIQUIATRIA" },
+            { id: 61, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM REUMATOLOGIA" },
+            { id: 62, code: "XXXXXXXXXX", name: "GRUPO - CONSULTAS EM TRAUMATO-ORTOPEDIA" },
+            { id: 63, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM UROLOGIA" },
+            { id: 64, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM CARDIOLOGIA" },
+            { id: 65, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM NEUROLOGIA" },
+            { id: 66, code: "XXXXXXXXXX", name: "GRUPO - DIAGNOSE EM OTORRINOLARINGOLOGIA/FONOAUDIOLOGIA" },
+            { id: 67, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM UROLOGIA" },
+            { id: 68, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSTICO POR RADIOLOGIA" },
+            { id: 69, code: "XXXXXXXXXX", name: "GRUPO ENDOSCOPIA DIGESTIVA" },
+            { id: 70, code: "XXXXXXXXXX", name: "GRUPO EXAMES ULTRA-SONOGRAFICOS" },
+            { id: 71, code: "XXXXXXXXXX", name: "GRUPO EXAMES ULTRA-SONOGRAFICOS (DOPPLER) E ECOGRAFIAS" },
+            { id: 72, code: "XXXXXXXXXX", name: "GRUPO HOLTER 24 HS" },
+            { id: 73, code: "XXXXXXXXXX", name: "GRUPO PATOLOGIA CLINICA (EXAMES DE LABORATORIO)" },
+            { id: 74, code: "XXXXXXXXXX", name: "GRUPO PRIMEIRA CONSULTA ODONTOLOGICA BASICA" },
+            { id: 75, code: "XXXXXXXXXX", name: "GRUPO PUNCAO / BIOPSIA" },
+            { id: 76, code: "0204030188", name: "MAMOGRAFIA BILATERAL PARA RASTREAMENTO" },
+            { id: 77, code: "0211020052", name: "MONITORIZACAO AMBULATORIAL DE PRESSÃO ARTERIAL" },
+            { id: 78, code: "0211080055", name: "PROVA DE FUNCAO PULMONAR COMPLETA ESPIROMETRIA" },
+            { id: 79, code: "XXXXXXXXXX", name: "GRUPO CONSULTAS EM UROLOGIA" },
+            { id: 80, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM CARDIOLOGIA" },
+            { id: 81, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM NEUROLOGIA" },
+            { id: 82, code: "XXXXXXXXXX", name: "GRUPO - DIAGNOSE EM OTORRINOLARINGOLOGIA/FONOAUDIOLOGE" },
+            { id: 83, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSE EM UROLOGIA" },
+            { id: 84, code: "XXXXXXXXXX", name: "GRUPO DIAGNOSTICO POR RADIOLOGIA" },
+            { id: 85, code: "XXXXXXXXXX", name: "GRUPO ENDOSCOPIA DIGESTIVA" },
+            { id: 86, code: "XXXXXXXXXX", name: "GRUPO EXAMES ULTRA-SONOGRAFICOS" },
+            { id: 87, code: "XXXXXXXXXX", name: "GRUPO EXAMES ULTRA-SONOGRAFICOS (DOPPLER) E ECOGRAFIAS" },
+            { id: 88, code: "XXXXXXXXXX", name: "GRUPO HOLTER 24 HS" },
+            { id: 89, code: "XXXXXXXXXX", name: "GRUPO PATOLOGIA CLINICA (EXAMES DE LABORATORIO)" },
+            { id: 90, code: "XXXXXXXXXX", name: "GRUPO PRIMEIRA CONSULTA ODONTOLOGICA BASICA" },
+            { id: 91, code: "XXXXXXXXXX", name: "GRUPO - PUNCAO / BIOPSIA" },
+            { id: 92, code: "0204030188", name: "MAMOGRAFIA BILATERAL PARA RASTREAMENTO" },
+            { id: 93, code: "0211020052", name: "MONITORIZACAO AMBULATORIAL DE PRESSAO ARTERIAL" },
+            { id: 94, code: "0211080055", name: "PROVA DE FUNCAO PULMONAR COMPLETA ESPIROMETRIA" },
+            { id: 95, code: "0211020060", name: "TESTE DE ESFORCO OU TESTE ERGOMETRICO" },
+            { id: 96, code: "0204050170", name: "URETROCISTOGRAFIA" },
+            { id: 97, code: "0204050189", name: "UROGRAFIA EXCRETORA" },
+            { id: 98, code: "0211040029", name: "VULVOSCOPIA" }
+        ];
+
+        // Função para adicionar mensagem ao chat da Flor
+        function addFlorMessage(text, isUser = false) {
+            const chat = document.getElementById('florChat');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            messageDiv.textContent = text;
+            chat.appendChild(messageDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // Função para enviar mensagem
+        function sendMessage() {
+            const input = document.getElementById('florInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Adiciona mensagem do usuário
+            addFlorMessage(message, true);
+            input.value = '';
+            
+            // Processa a resposta
+            const response = processFlorQuery(message);
+            setTimeout(() => {
+                addFlorMessage(response);
+            }, 500);
+        }
+
+        // Função para processar perguntas da Flor
+        function processFlorQuery(query) {
+            const searchTerm = query.toLowerCase();
+            
+            // Verifica se é uma pergunta sobre SISREG
+            if (searchTerm.includes('sisreg') || searchTerm.includes('procedimento') || 
+                searchTerm.includes('número') || searchTerm.includes('codigo') || 
+                searchTerm.includes('código')) {
+                
+                // Extrai termos de busca
+                const searchTerms = searchTerm.replace(/sisreg|procedimento|número|numero|codigo|código/g, '').trim();
+                
+                if (searchTerms) {
+                    // Busca procedimentos
+                    const results = procedures.filter(proc => 
+                        proc.name.toLowerCase().includes(searchTerms) || 
+                        proc.code.includes(searchTerms)
+                    );
+                    
+                    if (results.length > 0) {
+                        if (results.length === 1) {
+                            const proc = results[0];
+                            return `O procedimento "${proc.name}" tem o número ${proc.id} na lista SISREG.`;
+                        } else {
+                            let response = `Encontrei ${results.length} procedimentos relacionados:\n`;
+                            results.slice(0, 3).forEach(proc => {
+                                response += `${proc.id}. ${proc.name}\n`;
+                            });
+                            if (results.length > 3) {
+                                response += `... e mais ${results.length - 3} procedimentos.`;
+                            }
+                            return response;
+                        }
+                    }
+                }
+            }
+            
+            // Resposta padrão
+            return "Posso ajudar você a encontrar procedimentos SISREG. Digite o nome ou código do procedimento que você procura.";
+        }
+
+        // Função para buscar procedimento no SISREG
+        function searchProcedure() {
+            const searchTerm = document.getElementById('sisregSearch').value.toLowerCase().trim();
+            const resultBox = document.getElementById('sisregResult');
+            
+            if (searchTerm === '') {
+                resultBox.style.display = 'none';
+                return;
+            }
+            
+            // Filtrar procedimentos
+            const filteredProcedures = procedures.filter(proc => 
+                proc.name.toLowerCase().includes(searchTerm) || 
+                proc.code.includes(searchTerm)
+            );
+            
+            // Exibir resultado
+            if (filteredProcedures.length > 0) {
+                if (filteredProcedures.length === 1) {
+                    const proc = filteredProcedures[0];
+                    resultBox.innerHTML = `O procedimento "<strong>${proc.name}</strong>" tem o número <strong>${proc.id}</strong> na lista.`;
+                } else {
+                    let resultText = `Encontrei ${filteredProcedures.length} procedimentos:<br><br>`;
+                    filteredProcedures.slice(0, 5).forEach(proc => {
+                        resultText += `<strong>${proc.id}.</strong> ${proc.name} (${proc.code})<br>`;
+                    });
+                    if (filteredProcedures.length > 5) {
+                        resultText += `... e mais ${filteredProcedures.length - 5} procedimentos.`;
+                    }
+                    resultBox.innerHTML = resultText;
+                }
+                resultBox.style.display = 'block';
+            } else {
+                resultBox.innerHTML = 'Nenhum procedimento encontrado.';
+                resultBox.style.display = 'block';
+            }
+        }
+
+        // Função para carregar a lista de procedimentos
+        function loadProceduresList() {
+            const listContainer = document.getElementById('proceduresList');
+            let listHTML = '';
+            
+            procedures.forEach(proc => {
+                listHTML += `
+                    <div class="procedure-item">
+                        <span class="procedure-number">${proc.id}.</span> ${proc.name}
+                        <span style="color: #64748b; font-family: monospace; font-size: 0.9em; float: right;">${proc.code}</span>
+                    </div>
+                `;
+            });
+            
+            listContainer.innerHTML = listHTML;
+        }
+
+        // Permitir busca ao pressionar Enter
+        document.getElementById('florInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        document.getElementById('sisregSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProcedure();
+            }
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProceduresList();
+            
+            // Mensagem de boas-vindas
+            setTimeout(() => {
+                addFlorMessage("Olá! Sou a Flor, sua recepcionista virtual. Posso ajudar você a encontrar procedimentos SISREG rapidamente! Digite o nome do procedimento que você procura.");
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
